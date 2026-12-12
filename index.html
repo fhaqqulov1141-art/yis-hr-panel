@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YIS HR</title>
+<link rel="icon" href="img/logo.png">
+<script src="vendor/supabase.js"></script>
+<style>
+:root{--bg:#eef2f7;--card:#fff;--line:#e2e8f0;--text:#1e293b;--mut:#64748b;--acc:#1565e0;--acc2:#e8f0fe;--ok:#16a34a;--warn:#f59e0b;--bad:#e11d48;--side:250px}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text)}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--acc)}
+.hidden{display:none!important}
+/* login */
+#login{max-width:360px;margin:12vh auto;background:var(--card);border-radius:14px;padding:30px;box-shadow:0 10px 30px rgba(15,23,42,.08)}
+#login img{height:54px;display:block;margin:0 auto 14px}
+#login p{margin:0 0 16px;color:var(--mut);text-align:center}
+label{display:block;font-size:12px;color:var(--mut);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc2)}
+textarea{min-height:90px;resize:vertical}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer;white-space:nowrap}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.sec{background:var(--acc2);color:var(--acc)}
+.btn.gr{background:#15803d}.btn.red{background:var(--bad)}.btn.ylw{background:#f59e0b}.btn.blk{background:#334155}
+.btn.ghost{background:#fff;color:var(--acc);border:1px solid var(--acc)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.err{color:var(--bad);margin-top:10px;min-height:20px}
+/* layout */
+#side{position:fixed;left:0;top:0;bottom:0;width:var(--side);background:#fff;border-right:1px solid var(--line);overflow:auto;padding:14px 10px;z-index:20;transition:transform .2s}
+#side .logo{display:block;height:44px;margin:4px auto 16px}
+.grp{margin-bottom:4px}
+.gh{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;font-weight:600}
+.gh:hover{background:#f1f5f9}
+.gh .ar{margin-left:auto;transition:transform .2s;color:var(--mut)}
+.grp.open .gh .ar{transform:rotate(90deg)}
+.grp.on>.gh{background:var(--acc2);color:var(--acc)}
+.items{display:none;padding:2px 0 6px}
+.grp.open .items{display:block}
+.it{display:flex;justify-content:space-between;padding:8px 12px 8px 40px;border-radius:8px;color:#475569;cursor:pointer;font-size:13.5px}
+.it:hover{background:#f1f5f9}
+.it.on{background:var(--acc);color:#fff}
+.it .c{font-size:12px;opacity:.75}
+#top{position:sticky;top:0;z-index:10;margin-left:var(--side);height:60px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:0 22px}
+#top h1{font-size:19px;margin:0;font-weight:600}
+#burger{border:0;background:none;font-size:22px;cursor:pointer;color:#475569}
+#me{margin-left:auto;display:flex;align-items:center;gap:10px}
+#me .av{width:36px;height:36px}
+#me .nm{font-weight:600;line-height:1.1}#me .rl{font-size:12px;color:var(--mut)}
+main{margin-left:var(--side);padding:18px 22px 60px}
+body.coll #side{transform:translateX(-100%)}body.coll #top,body.coll main{margin-left:0}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+/* filter */
+.fh{display:flex;align-items:center;gap:8px;cursor:pointer;color:#334155;font-weight:600;margin-bottom:10px}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 18px;border:1px solid #dbe4f0;border-radius:10px;padding:14px;margin-bottom:12px}
+.fr{display:grid;grid-template-columns:110px 1fr;align-items:center;gap:8px}
+.fr span{font-size:13px;color:#475569}
+.tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.tools .sp{flex:1}
+.dd{position:relative}
+.ddm{position:absolute;right:0;top:110%;background:#fff;border:1px solid var(--line);border-radius:10px;box-shadow:0 12px 28px rgba(15,23,42,.14);min-width:240px;z-index:30;padding:6px}
+.ddm div{padding:9px 12px;border-radius:6px;cursor:pointer}.ddm div:hover{background:#f1f5f9}
+/* table */
+.tw{overflow:auto;border-radius:10px;border:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;background:#fff}
+th,td{padding:10px 12px;border-bottom:1px solid #edf1f6;text-align:left;white-space:nowrap}
+th{background:#e8f0fe;font-weight:600;font-size:13.5px;cursor:pointer;user-select:none;position:sticky;top:0}
+th.ns{cursor:default}
+td.wr{white-space:normal;min-width:220px}
+tbody tr{cursor:pointer}tbody tr:hover{background:#f8fbff}
+tbody tr.sel{background:#eef4ff}
+input[type=checkbox]{width:16px;height:16px;accent-color:var(--acc);cursor:pointer}
+.pager{display:flex;gap:10px;align-items:center;justify-content:flex-end;margin-top:10px;color:var(--mut)}
+.pager select{width:80px}
+.tag{display:inline-block;padding:2px 9px;border-radius:20px;font-size:12px;background:#eef1f5;font-weight:500}
+.h-Jarayonda{background:#e0ebff;color:#1d4ed8}.h-Zaxirada{background:#fef3c7;color:#b45309}.h-Rad{background:#ffe4e6;color:#be123c}.h-Qabul{background:#dcfce7;color:#15803d}.h-Qora{background:#1e293b;color:#fff}
+.ai{display:inline-flex;align-items:center;gap:6px}
+.ai b{display:inline-flex;width:24px;height:24px;border-radius:6px;background:#10b981;color:#fff;font-size:11px;align-items:center;justify-content:center}
+.ai .p{font-weight:600;color:#d97706}
+.av{border-radius:50%;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:600;flex:none}
+/* kanban */
+.kb{display:grid;grid-template-columns:repeat(5,minmax(230px,1fr));gap:12px;overflow:auto;padding-bottom:6px}
+.col{background:#f1f5f9;border-radius:12px;padding:10px;min-height:300px}
+.col.over{background:#dbeafe}
+.colh{display:flex;justify-content:space-between;align-items:center;font-weight:600;padding:4px 6px 10px;border-bottom:3px solid var(--c);margin-bottom:10px}
+.colh .n{background:#fff;border-radius:20px;padding:1px 9px;font-size:12px}
+.kc{background:#fff;border-radius:10px;padding:10px;margin-bottom:8px;box-shadow:0 1px 2px rgba(15,23,42,.08);cursor:grab;border-left:3px solid var(--c)}
+.kc:hover{box-shadow:0 4px 12px rgba(15,23,42,.12)}
+.kc .t{font-weight:600;margin-bottom:3px}
+.kc .s{font-size:12px;color:var(--mut)}
+.kc .f{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:12px}
+/* modal */
+#mod{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:2vh 1vw;overflow:auto}
+.mbox{background:#fff;border-radius:14px;width:min(1280px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.mbox.sm{width:min(560px,100%)}
+.mhd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.mhd h2{margin:0;font-size:21px}
+.x{border:0;background:none;font-size:24px;cursor:pointer;color:#475569}
+.mbd{padding:16px 20px}
+.cg{display:grid;grid-template-columns:220px 1fr 260px;gap:18px}
+.lc .ph{width:100%;aspect-ratio:1/1.1;border-radius:12px;font-size:56px}
+.aib{background:#fef9c3;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:12px}
+.aib .p{font-size:16px;font-weight:700;color:#d97706}
+.lk{font-size:12px;color:var(--mut);margin-top:8px}.lv{font-weight:500}
+.stg{display:flex;margin-bottom:12px}
+.stg div{flex:1;position:relative;background:#e2e8f0;color:#64748b;padding:7px 10px 7px 22px;font-size:13px;cursor:pointer;clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%,12px 50%);margin-right:-8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg div:first-child{clip-path:polygon(0 0,calc(100% - 12px) 0,100% 50%,calc(100% - 12px) 100%,0 100%);padding-left:14px}
+.stg div.done{background:#fecaca;color:#9f1239}.stg div.cur{background:#e11d48;color:#fff;font-weight:600}
+.stg.off div.cur{background:#94a3b8}
+.tabs{display:flex;gap:6px;background:#f1f5f9;border-radius:10px;padding:5px;margin-bottom:12px;flex-wrap:wrap}
+.tabs button{border:0;background:none;padding:6px 12px;border-radius:7px;cursor:pointer;color:#475569}
+.tabs button.on{background:#334155;color:#fff}
+.sec{border-bottom:1px solid var(--line);margin:6px 0 10px;padding-bottom:6px;display:flex;justify-content:space-between;align-items:center}
+.sec h3{margin:0;font-size:16px;color:var(--acc)}
+.kv2{display:grid;grid-template-columns:1fr 1fr;gap:8px 18px;margin-bottom:16px}
+.kv2 .k{font-size:12px;color:var(--mut)}.kv2 .v{font-weight:500;min-height:20px}
+.rc h4{margin:4px 0 8px;color:var(--acc);font-size:15px}
+.rc .btn{width:100%;justify-content:center;margin-bottom:7px}
+.hc{display:flex;flex-direction:column;gap:8px;max-height:380px;overflow:auto;padding:6px 2px;margin-bottom:10px}
+.hb{max-width:78%;padding:8px 11px;border-radius:12px;font-size:13px;white-space:pre-wrap;line-height:1.4}
+.hb.in{background:#f1f5f9;align-self:flex-start}.hb.out{background:#dbeafe;align-self:flex-end}
+.hb .m{font-size:11px;color:var(--mut);margin-top:4px}.hb.err{background:#fee2e2}
+.tl{border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:6px;font-size:13px}
+.tl .d{font-size:12px;color:var(--mut)}
+.tla{text-align:center;color:var(--mut);margin:-2px 0 4px}
+.stats{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-bottom:14px}
+.stat{background:#fff;border-radius:12px;padding:14px;box-shadow:0 1px 2px rgba(15,23,42,.05)}
+.stat .n{font-size:26px;font-weight:700}.stat .l{color:var(--mut);font-size:13px}
+.barrow{display:grid;grid-template-columns:220px 1fr 60px;gap:10px;align-items:center;margin:6px 0;font-size:13px}
+.barrow .b{height:14px;border-radius:7px;background:var(--acc)}
+.vh{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.vh .k{font-size:12px;color:var(--mut)}
+.toast{position:fixed;bottom:20px;right:20px;background:#0f172a;color:#fff;padding:10px 16px;border-radius:10px;z-index:99}
+@media(max-width:1000px){.cg{grid-template-columns:1fr}.fgrid{grid-template-columns:1fr}#side{transform:translateX(-100%)}body.mopen #side{transform:none}#top,main{margin-left:0}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <img src="img/logo.png" alt="YIS">
+  <p>HR tizimi</p>
+  <label>Login</label><input id="em" type="email" autocomplete="username">
+  <label>Parol</label><input id="pw" type="password" autocomplete="current-password">
+  <div style="margin-top:16px"><button class="btn" id="kir" style="width:100%;justify-content:center">Kirish</button></div>
+  <div class="err" id="lerr"></div>
+</div>
+
+<div id="app" class="hidden">
+  <aside id="side"></aside>
+  <div id="top"><button id="burger">☰</button><h1 id="ttl"></h1>
+    <div id="me"><span class="av" id="mav"></span><div><div class="nm" id="mnm"></div><div class="rl">Rekruter</div></div>
+    <button class="btn sec sm" id="chiq">Chiqish</button></div></div>
+  <main id="main"></main>
+</div>
+<div id="mod" class="hidden"></div>
+
+<script>
+const SB = supabase.createClient("https://pgpgubdjlshonpsqeeeh.supabase.co", "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBncGd1YmRqbHNob25wc3FlZWVoIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5MjM5MTUsImV4cCI6MjExMjQ5OTkxNX0.Hfih8t-OhP8ff1dTteHsgGWFzoN2niMLJCojWNS0nms");
+const STAGES = ["Yangi", "Ko'rib chiqilgan", "Telefon intervyu", "Suhbat", "Job offer"];
+const SC = ["#e11d48", "#f59e0b", "#0ea5e9", "#8b5cf6", "#16a34a"];
+const HOLAT = ["Jarayonda", "Zaxirada", "Rad etilgan", "Qabul qilingan", "Qora ro'yxat"];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = v => (v ?? "").toString().replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const sana = v => v ? new Date(v).toLocaleDateString("ru-RU") : "";
+const vaqt = v => v ? new Date(v).toLocaleString("ru-RU", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "";
+const htag = h => h ? `<span class="tag h-${esc(h.split(/[ ']/)[0])}">${esc(h)}</span>` : "";
+const AVC = ["#2563eb", "#db2777", "#0891b2", "#7c3aed", "#ea580c", "#059669", "#4f46e5"];
+const ini = n => (n || "?").split(/\s+/).filter(Boolean).slice(0, 2).map(x => x[0]).join("").toUpperCase();
+const av = (n, sz = 32) => `<span class="av" style="width:${sz}px;height:${sz}px;font-size:${sz * .4}px;background:${AVC[[...(n || "")].reduce((a, c) => a + c.charCodeAt(0), 0) % AVC.length]}">${esc(ini(n))}</span>`;
+const aiCell = r => r.ai_foiz != null ? `<span class="ai"><b>AI</b><span class="p">${r.ai_foiz}%</span>${r.ai_foiz >= 70 ? " · Tavsiya etiladi" : r.ai_foiz >= 50 ? " · Ko'rib chiqish mumkin" : ""}</span>` : `<span class="ai"><b>AI</b></span>`;
+const toast = t => { const d = document.createElement("div"); d.className = "toast"; d.textContent = t; document.body.append(d); setTimeout(() => d.remove(), 2600); };
+const tel = t => t ? t.replace(/\D/g, "") : "";
+let ME = "", VAK = [], route = "", F = {}, sel = new Set(), sort = { c: "toldirilgan", a: false }, page = 0, psize = 50;
+
+async function fetchAll(q) { let out = [], i = 0; for (;;) { const { data, error } = await q().range(i, i + 999); if (error) throw error; out = out.concat(data); if (data.length < 1000) return out; i += 1000; } }
+
+/* ---------- login ---------- */
+$("#kir").onclick = async () => {
+  $("#lerr").textContent = "";
+  const { data, error } = await SB.auth.signInWithPassword({ email: $("#em").value.trim(), password: $("#pw").value });
+  if (error) { $("#lerr").textContent = "Login yoki parol noto'g'ri"; return; }
+  start(data.session);
+};
+$("#pw").onkeydown = e => { if (e.key === "Enter") $("#kir").click(); };
+$("#chiq").onclick = async () => { await SB.auth.signOut(); location.hash = ""; location.reload(); };
+$("#burger").onclick = () => document.body.classList.toggle(innerWidth > 1000 ? "coll" : "mopen");
+(async () => { const { data: { session } } = await SB.auth.getSession(); if (session) start(session); })();
+
+async function start(s) {
+  $("#login").classList.add("hidden"); $("#app").classList.remove("hidden");
+  ME = s.user.user_metadata?.ism || s.user.email;
+  $("#mnm").textContent = ME; $("#mav").outerHTML = av(ME, 36);
+  await loadVak();
+  window.onhashchange = go; go();
+}
+async function loadVak() {
+  const [{ data: v }, { data: st }] = await Promise.all([SB.from("vakansiyalar").select("*").order("kod"), SB.from("vakansiya_stat").select("*")]);
+  VAK = (v || []).map(x => ({ ...x, st: (st || []).find(s => s.kod === x.kod) || {} }));
+}
+const vakName = v => `${v.kod} | ${v.lavozim} | ${v.bolim}`;
+
+/* ---------- sidebar ---------- */
+const MENU = [
+  { k: "zayavkalar", t: "Zayavkalar", i: "📋", items: [["zayavkalar/barchasi", "Barcha zayavkalar"], ["zayavkalar/jarayonda", "Jarayonda"], ["zayavkalar/yopilgan", "Yopilgan"]] },
+  { k: "vakansiyalar", t: "Vakansiyalar", i: "💼", items: [["vakansiyalar/barchasi", "Barcha vakansiyalar"], ["vakansiyalar/faol", "Faol"], ["vakansiyalar/yopilgan", "Yopilgan"]] },
+  { k: "nomzodlar", t: "Nomzodlar", i: "👥", items: [["nomzodlar/royxat", "Nomzodlar ro'yxati"], ["nomzodlar/monitoring", "Nomzodlar monitoringi"], ["nomzodlar/jarayonda", "Jarayonda"], ["nomzodlar/rad", "Rad etilganlar"], ["nomzodlar/zaxira", "Zaxira"], ["nomzodlar/qabul", "Qabul qilinganlar"], ["nomzodlar/qora", "Qora ro'yxat"]] },
+  { k: "kompaniya", t: "Kompaniya", i: "🏢", items: [["kompaniya/xodimlar", "Xodimlar"]] },
+  { k: "hisobotlar", t: "Hisobotlar", i: "📊", items: [["hisobotlar/voronka", "Voronka va manbalar"]] },
+];
+let OPEN = new Set(["nomzodlar", "vakansiyalar"]);
+function side() {
+  $("#side").innerHTML = `<img class="logo" src="img/logo.png">` + MENU.map(g => `
+    <div class="grp ${OPEN.has(g.k) ? "open" : ""} ${route.startsWith(g.k) || (g.k === "vakansiyalar" && route.startsWith("vakansiya/")) ? "on" : ""}" data-g="${g.k}">
+      <div class="gh">${g.i} ${g.t}<span class="ar">›</span></div>
+      <div class="items">${g.items.map(([r, t]) => `<div class="it ${route === r ? "on" : ""}" data-r="${r}">${t}</div>`).join("")}</div></div>`).join("");
+  $$(".gh").forEach(h => h.onclick = () => { const k = h.parentNode.dataset.g; OPEN.has(k) ? OPEN.delete(k) : OPEN.add(k); side(); });
+  $$(".it").forEach(i => i.onclick = () => { location.hash = i.dataset.r; document.body.classList.remove("mopen"); });
+}
+
+function go() {
+  route = location.hash.slice(1) || "nomzodlar/royxat";
+  const [a, b] = route.split("/"); OPEN.add(a === "vakansiya" ? "vakansiyalar" : a); side();
+  sel.clear(); page = 0;
+  if (a === "nomzodlar" && b === "monitoring") return pMonitoring();
+  if (a === "nomzodlar") return pNomzodlar(b);
+  if (a === "vakansiyalar") return pVak(b);
+  if (a === "vakansiya") return pVakBir(decodeURIComponent(b));
+  if (a === "zayavkalar") return pZay(b);
+  if (a === "kompaniya") return pXod();
+  if (a === "hisobotlar") return pHis();
+  location.hash = "nomzodlar/royxat";
+}
+const title = t => { $("#ttl").textContent = t; document.title = t + " · YIS HR"; };
+const opt = (arr, v, all = "") => `<option value="">${all}</option>` + arr.map(x => Array.isArray(x) ? `<option value="${esc(x[0])}" ${x[0] === v ? "selected" : ""}>${esc(x[1])}</option>` : `<option ${x === v ? "selected" : ""}>${esc(x)}</option>`).join("");
+const uniq = a => [...new Set(a.filter(Boolean))].sort();
+
+/* ---------- nomzodlar ro'yxati ---------- */
+const PRE = { jarayonda: ["Jarayonda", "Jarayondagi nomzodlar"], rad: ["Rad etilgan", "Rad etilgan nomzodlar"], zaxira: ["Zaxirada", "Zaxiradagi nomzodlar"], qabul: ["Qabul qilingan", "Qabul qilingan nomzodlar"], qora: ["Qora ro'yxat", "Qora ro'yxat"] };
+let FOPEN = true;
+function pNomzodlar(b) {
+  const pre = PRE[b]; title(pre ? pre[1] : "Nomzodlar ro'yxati");
+  F = { holat: pre ? pre[0] : "" };
+  const lav = uniq(VAK.map(v => v.lavozim)), bol = uniq(VAK.map(v => v.bolim)), mas = uniq(VAK.map(v => v.masul));
+  $("#main").innerHTML = `<div class="card">
+    <div class="fh" id="ftg"><span id="far">${FOPEN ? "⌄" : "›"}</span> Filtr: ${pre ? pre[1] : "Nomzodlar ro'yxati"}</div>
+    <div class="fgrid ${FOPEN ? "" : "hidden"}" id="fg">
+      <div class="fr"><span>Vakansiya</span><select id="f_vak">${opt(VAK.map(v => [v.kod, vakName(v)]), "")}</select></div>
+      <div class="fr"><span>Bo'lim</span><select id="f_bolim">${opt(bol)}</select></div>
+      <div class="fr"><span>Lavozim</span><select id="f_lavozim">${opt(lav)}</select></div>
+      <div class="fr"><span>Mas'ul</span><select id="f_masul">${opt(mas)}</select></div>
+      <div class="fr"><span>Platforma</span><select id="f_platforma">${opt(["HH", "IshGO", "Telegram", "Jobster", "Qo'lda"])}</select></div>
+      <div class="fr"><span>Jins</span><select id="f_jins">${opt(["Erkak", "Ayol"])}</select></div>
+      <div class="fr"><span>To'liq ism</span><input id="f_fio" placeholder="o'z ichiga oladi"></div>
+      <div class="fr"><span>Telefon</span><input id="f_tel" placeholder="o'z ichiga oladi"></div>
+      ${pre ? `<div class="fr"><span>Bosqich</span><select id="f_bosqich">${opt(STAGES)}</select></div>` : `<div class="fr"><span>Holat</span><select id="f_holat">${opt(HOLAT)}</select></div>`}
+    </div>
+    <div class="tools">
+      <button class="btn gr" id="yang">⟳ Yangilash</button><button class="btn sec" id="toz">Tozalash</button>
+      <span class="sp"></span>
+      <div class="dd"><button class="btn sec" id="act">Amallar ▾</button><div class="ddm hidden" id="actm">
+        <div data-a="excel">⬇ Excel (CSV) yuklab olish</div>
+        <div data-a="holat">⇄ Holatni ommaviy o'zgartirish</div>
+        <div data-a="bosqich">➜ Bosqichni ommaviy o'zgartirish</div>
+        <div data-a="vak">💼 Vakansiyani ommaviy o'zgartirish</div>
+        <div data-a="rad">✕ Ommaviy rad etish</div></div></div>
+      <button class="btn" id="cr">＋ Yaratish</button>
+    </div>
+    <div class="tw" id="tbl">Yuklanmoqda...</div>
+    <div class="pager" id="pg"></div></div>`;
+  $("#ftg").onclick = () => { FOPEN = !FOPEN; $("#fg").classList.toggle("hidden"); $("#far").textContent = FOPEN ? "⌄" : "›"; };
+  let t; $$("#fg select,#fg input").forEach(e => e[e.tagName === "INPUT" ? "oninput" : "onchange"] = () => { clearTimeout(t); t = setTimeout(() => { page = 0; loadN(); }, 300); });
+  $("#yang").onclick = () => loadN();
+  $("#toz").onclick = () => { $$("#fg select,#fg input").forEach(e => e.value = ""); page = 0; loadN(); };
+  $("#act").onclick = e => { e.stopPropagation(); $("#actm").classList.toggle("hidden"); };
+  document.onclick = () => $("#actm")?.classList.add("hidden");
+  $$("#actm div").forEach(d => d.onclick = () => bulk(d.dataset.a));
+  $("#cr").onclick = () => newNomzod();
+  loadN();
+}
+function nq(cols, opts) {
+  let q = SB.from("nomzodlar").select(cols, opts);
+  const g = id => $("#" + id)?.value || "";
+  const h = g("f_holat") || F.holat; if (h) q = q.eq("holat", h);
+  if (g("f_vak")) q = q.eq("vakansiya_kod", g("f_vak"));
+  for (const k of ["bolim", "lavozim", "masul", "platforma", "jins", "bosqich"]) if (g("f_" + k)) q = q.eq(k, g("f_" + k));
+  if (g("f_fio")) q = q.ilike("fio", `%${g("f_fio").trim()}%`);
+  if (g("f_tel")) q = q.ilike("telefon", `%${tel(g("f_tel"))}%`);
+  return q;
+}
+const NCOLS = [["fio", "To'liq ism"], ["ai_foiz", "AI moslik"], ["tugilgan_sana", "Tug'ilgan sana"], ["vakansiya_kod", "Vakansiya"], ["bosqich", "Bosqich"], ["holat", "Holat"], ["platforma", "Platforma"], ["telefon", "Telefon"], ["masul", "Mas'ul"], ["toldirilgan", "To'ldirilgan"]];
+async function loadN() {
+  const { data, count, error } = await nq("id,fio,ai_foiz,tugilgan_sana,yosh,vakansiya_kod,vakansiya,lavozim,bosqich,holat,platforma,telefon,masul,toldirilgan", { count: "exact" })
+    .order(sort.c, { ascending: sort.a, nullsFirst: false }).range(page * psize, page * psize + psize - 1);
+  if (error) { $("#tbl").textContent = "Xato: " + error.message; return; }
+  $("#tbl").innerHTML = `<table><thead><tr><th class="ns"><input type="checkbox" id="all"></th>${NCOLS.map(([c, t]) => `<th data-c="${c}">${t} ${sort.c === c ? (sort.a ? "▲" : "▼") : "⇅"}</th>`).join("")}</tr></thead><tbody>
+  ${data.map(r => `<tr data-id="${r.id}" class="${sel.has(r.id) ? "sel" : ""}"><td><input type="checkbox" data-s="${r.id}" ${sel.has(r.id) ? "checked" : ""}></td>
+    <td><b style="font-weight:500">${esc(r.fio)}</b></td><td>${aiCell(r)}</td>
+    <td>${sana(r.tugilgan_sana)}${r.yosh ? ` (${r.yosh})` : ""}</td>
+    <td>${esc(r.vakansiya || r.lavozim || "")}</td><td>${r.holat === "Jarayonda" ? esc(r.bosqich || "Yangi") : `<span style="color:var(--mut)">${esc(r.bosqich || "")}</span>`}</td>
+    <td>${htag(r.holat)}</td><td>${esc(r.platforma)}</td><td>${esc(r.telefon)}</td><td>${esc(r.masul)}</td><td>${vaqt(r.toldirilgan)}</td></tr>`).join("") || `<tr><td colspan="11" style="text-align:center;color:var(--mut);padding:30px">Nomzod topilmadi</td></tr>`}
+  </tbody></table>`;
+  $("#pg").innerHTML = `${sel.size ? `<b style="color:var(--acc)">${sel.size} ta tanlandi</b> · ` : ""}<button class="btn sec sm" id="pv" ${page ? "" : "disabled"}>‹</button>
+    ${count ? page * psize + 1 : 0}–${Math.min(count, (page + 1) * psize)} / ${count}
+    <button class="btn sec sm" id="nx" ${(page + 1) * psize < count ? "" : "disabled"}>›</button>
+    <select id="ps">${[50, 100, 200].map(n => `<option ${n === psize ? "selected" : ""}>${n}</option>`).join("")}</select>`;
+  $("#pv").onclick = () => { page--; loadN(); }; $("#nx").onclick = () => { page++; loadN(); };
+  $("#ps").onchange = e => { psize = +e.target.value; page = 0; loadN(); };
+  $$("#tbl th[data-c]").forEach(th => th.onclick = () => { sort = { c: th.dataset.c, a: sort.c === th.dataset.c ? !sort.a : true }; loadN(); });
+  $("#all").onclick = e => { data.forEach(r => e.target.checked ? sel.add(r.id) : sel.delete(r.id)); loadN(); };
+  $$("#tbl tbody tr[data-id]").forEach(tr => tr.onclick = e => {
+    const id = +tr.dataset.id;
+    if (e.target.dataset.s) { e.target.checked ? sel.add(id) : sel.delete(id); tr.classList.toggle("sel", e.target.checked); return; }
+    openCard(id, loadN);
+  });
+}
+async function bulk(a) {
+  if (a === "excel") {
+    const rows = await fetchAll(() => nq("fio,telefon,email,tugilgan_sana,yosh,jins,vakansiya,lavozim,bolim,holat,bosqich,platforma,masul,ai_foiz,toldirilgan,izoh").order("toldirilgan", { ascending: false, nullsFirst: false }));
+    const H = ["F.I.O", "Telefon", "Email", "Tug'ilgan sana", "Yosh", "Jins", "Vakansiya", "Lavozim", "Bo'lim", "Holat", "Bosqich", "Platforma", "Mas'ul", "AI %", "To'ldirilgan", "Izoh"];
+    const csv = "﻿" + [H, ...rows.map(r => Object.values(r))].map(r => r.map(v => `"${(v ?? "").toString().replace(/"/g, '""')}"`).join(";")).join("\n");
+    const a2 = document.createElement("a"); a2.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" })); a2.download = `nomzodlar-${new Date().toISOString().slice(0, 10)}.csv`; a2.click();
+    return toast(`${rows.length} ta nomzod yuklab olindi`);
+  }
+  if (!sel.size) return toast("Avval ro'yxatdan nomzodlarni belgilang");
+  const ids = [...sel];
+  const body = a === "holat" ? `<label>Yangi holat</label><select id="bv">${opt(HOLAT)}</select>`
+    : a === "bosqich" ? `<label>Yangi bosqich</label><select id="bv">${opt(STAGES)}</select>`
+    : a === "vak" ? `<label>Vakansiya</label><select id="bv">${opt(VAK.filter(v => !v.yopilgan_sana).map(v => [v.kod, vakName(v)]))}</select>`
+    : `<label>Rad etish sababi</label><input id="bv" placeholder="Masalan: tajribasi yetarli emas">`;
+  modal(`${ids.length} ta nomzod: ${({ holat: "holatni o'zgartirish", bosqich: "bosqichni o'zgartirish", vak: "vakansiyani o'zgartirish", rad: "rad etish" })[a]}`, body + `<div style="margin-top:14px"><button class="btn" id="bok">Qo'llash</button></div>`, true);
+  $("#bok").onclick = async () => {
+    const v = $("#bv").value; if (!v && a !== "rad") return;
+    let upd = a === "holat" ? { holat: v } : a === "bosqich" ? { bosqich: v, holat: "Jarayonda" } : a === "rad" ? { holat: "Rad etilgan", rad_sababi: v || null } : (() => { const x = VAK.find(k => k.kod === v); return { vakansiya_kod: x.kod, vakansiya: vakName(x), lavozim: x.lavozim, bolim: x.bolim, masul: x.masul }; })();
+    if (upd.holat === "Jarayonda" && !upd.bosqich && a === "holat") upd.bosqich = "Yangi";
+    const { error } = await SB.from("nomzodlar").update(upd).in("id", ids);
+    if (error) return toast(error.message);
+    closeM(); sel.clear(); toast("Saqlandi"); await loadVak(); loadN();
+  };
+}
+
+/* ---------- monitoring (kanban) ---------- */
+async function pMonitoring(vkod, el) {
+  const box = el || $("#main");
+  if (!el) title("Nomzodlar monitoringi");
+  const act = VAK.filter(v => !v.yopilgan_sana);
+  box.innerHTML = `${el ? "" : `<div class="card" style="margin-bottom:12px"><div class="tools" style="margin:0">
+    <div class="fr" style="grid-template-columns:90px 420px"><span>Vakansiya</span><select id="mv">${opt(act.map(v => [v.kod, `${vakName(v)} (${v.st.jarayonda || 0})`]), "", "Barcha faol vakansiyalar")}</select></div>
+    <div class="fr" style="grid-template-columns:70px 260px"><span>Qidirish</span><input id="mq" placeholder="Ism yoki telefon"></div>
+    <span class="sp"></span><span style="color:var(--mut)">Kartochkani ustunga sudrab bosqichni o'zgartiring</span></div></div>`}
+    <div class="kb" id="kb">Yuklanmoqda...</div>`;
+  let rows = [];
+  const draw = () => {
+    const q = ($("#mq")?.value || "").toLowerCase();
+    const r2 = rows.filter(r => !q || (r.fio || "").toLowerCase().includes(q) || (r.telefon || "").includes(tel(q) || "§"));
+    $("#kb").innerHTML = STAGES.map((s, i) => { const c = r2.filter(r => (r.bosqich || "Yangi") === s); return `<div class="col" data-s="${s}" style="--c:${SC[i]}">
+      <div class="colh"><span>${s}</span><span class="n">${c.length}</span></div>
+      ${c.slice(0, 200).map(r => `<div class="kc" draggable="true" data-id="${r.id}" style="--c:${SC[i]}"><div class="t">${esc(r.fio)}</div>
+        <div class="s">${esc(r.lavozim || "")} · ${esc(r.vakansiya_kod || "")}</div>
+        <div class="f"><span>${r.ai_foiz != null ? `<span class="ai"><b>AI</b><span class="p">${r.ai_foiz}%</span></span>` : esc(r.platforma || "")}</span><span style="color:var(--mut)">${sana(r.toldirilgan)}</span></div></div>`).join("")}
+      ${c.length > 200 ? `<div class="s" style="text-align:center">+${c.length - 200} ta</div>` : ""}</div>`; }).join("");
+    $$(".kc").forEach(k => { k.ondragstart = e => e.dataTransfer.setData("id", k.dataset.id); k.onclick = () => openCard(+k.dataset.id, load); });
+    $$(".col").forEach(c => {
+      c.ondragover = e => { e.preventDefault(); c.classList.add("over"); }; c.ondragleave = () => c.classList.remove("over");
+      c.ondrop = async e => { e.preventDefault(); c.classList.remove("over"); const id = +e.dataTransfer.getData("id"); const r = rows.find(x => x.id === id);
+        if (!r || r.bosqich === c.dataset.s) return; r.bosqich = c.dataset.s; draw();
+        const { error } = await SB.from("nomzodlar").update({ bosqich: c.dataset.s }).eq("id", id); toast(error ? error.message : `${r.fio} → ${c.dataset.s}`); };
+    });
+  };
+  const load = async () => {
+    const v = vkod || $("#mv")?.value;
+    rows = await fetchAll(() => { let q = SB.from("nomzodlar").select("id,fio,telefon,lavozim,vakansiya_kod,bosqich,ai_foiz,platforma,toldirilgan").eq("holat", "Jarayonda"); if (v) q = q.eq("vakansiya_kod", v); return q.order("toldirilgan", { ascending: false, nullsFirst: false }); });
+    draw();
+  };
+  if (!el) { $("#mv").onchange = load; $("#mq").oninput = draw; }
+  load();
+}
+
+/* ---------- nomzod kartochkasi ---------- */
+async function openCard(id, after) {
+  const [{ data: r }, { data: hist }] = await Promise.all([SB.from("nomzodlar").select("*").eq("id", id).single(), SB.from("nomzod_tarix").select("*").eq("nomzod_id", id).order("vaqt")]);
+  let tab = "info", edit = false;
+  const hhOk = r.platforma === "HH" && !!r.raw?.hh_topic;
+  const reload = async () => { closeM(); await loadVak(); after && after(); };
+  const upd = async (o, msg) => { const { error } = await SB.from("nomzodlar").update(o).eq("id", id); if (error) return toast(error.message); toast(msg || "Saqlandi"); closeM(); await loadVak(); after && after(); openCard(id, after); };
+  const si = STAGES.indexOf(r.bosqich || "Yangi");
+  const KV = (k, v) => `<div><div class="k">${k}</div><div class="v">${v || "—"}</div></div>`;
+  const IN = (k, f, v, t = "text") => `<div><div class="k">${k}</div><input data-f="${f}" type="${t}" value="${esc(v ?? "")}"></div>`;
+  const draw = () => {
+    const fio = (r.fio || "").split(/\s+/);
+    const body = tab === "info" ? (edit ? `<div class="sec"><h3>👤 Ma'lumotni tahrirlash</h3><span><button class="btn sm" id="esv">Saqlash</button> <button class="btn sec sm" id="ecn">Bekor</button></span></div>
+      <div class="kv2">${IN("To'liq ism", "fio", r.fio)}${IN("Tug'ilgan sana", "tugilgan_sana", r.tugilgan_sana, "date")}
+      <div><div class="k">Jins</div><select data-f="jins">${opt(["Erkak", "Ayol"], r.jins)}</select></div>${IN("Telefon", "telefon", r.telefon)}${IN("Email", "email", r.email)}${IN("Manzil", "manzil", r.manzil)}
+      <div><div class="k">Vakansiya</div><select data-f="vakansiya_kod">${opt(VAK.map(v => [v.kod, vakName(v)]), r.vakansiya_kod)}</select></div>
+      <div><div class="k">Mas'ul</div><input data-f="masul" value="${esc(r.masul ?? "")}"></div></div>`
+      : `<div class="sec"><h3>👤 Ma'lumot</h3><button class="btn sec sm" id="ed">✎ Tahrirlash</button></div>
+      <div class="kv2">${KV("Familiya", esc(fio[0]))}${KV("Jins", esc(r.jins))}${KV("Ism", esc(fio[1]))}${KV("Tug'ilgan sana", sana(r.tugilgan_sana) + (r.yosh ? ` (${r.yosh} yosh)` : ""))}${KV("Otasining ismi", esc(fio.slice(2).join(" ")))}${KV("To'ldirilgan", vaqt(r.toldirilgan))}</div>
+      <div class="sec"><h3>📞 Kontakt</h3></div>
+      <div class="kv2">${KV("Telefon", r.telefon ? `${esc(r.telefon)} <a href="tel:+${tel(r.telefon)}">📞</a>` : "")}${KV("Email", esc(r.email))}</div>
+      <div class="sec"><h3>📍 Manzil</h3></div><div class="kv2">${KV("Manzil", esc(r.manzil))}${KV("Region", esc(r.raw?.["Регион"]))}</div>
+      <div class="sec"><h3>💼 Vakansiya</h3></div>
+      <div class="kv2">${KV("Vakansiya kodi", esc(r.vakansiya_kod))}${KV("Lavozim", esc(r.lavozim))}${KV("Bo'lim", esc(r.bolim))}${KV("Mas'ul", esc(r.masul))}${KV("Platforma", esc(r.platforma))}${KV("Manba", esc(r.manba))}</div>
+      ${r.ai_foiz != null ? `<div class="sec"><h3>✨ AI moslik: ${r.ai_foiz}%</h3></div><div style="margin-bottom:14px">${esc(r.ai_izoh)}</div>` : ""}
+      ${r.rad_sababi ? `<div class="sec"><h3>Rad etish sababi</h3></div><div style="margin-bottom:14px">${esc(r.rad_sababi)}</div>` : ""}
+      ${r.rezyume_matn ? `<div class="sec"><h3>📄 Rezyume</h3></div><div style="white-space:pre-wrap;font-size:13px;max-height:320px;overflow:auto">${esc(r.rezyume_matn)}</div>` : ""}`)
+      : tab === "hh" ? `<div class="sec"><h3>✉ HeadHunter chat</h3><button class="btn sec sm" id="hhr">↻ Yangilash</button></div>
+      <div style="font-size:12px;color:var(--mut);margin-bottom:8px">Xabar Sabina HR ning HH akkauntidan nomzod chatiga 1-3 daqiqada boradi. Nomzod javobi shu yerda chiqadi.</div>
+      <div class="hc" id="hc">Yuklanmoqda...</div>
+      <textarea id="hht" placeholder="Nomzodga xabar..." style="min-height:90px"></textarea>
+      <div style="margin-top:8px"><button class="btn" id="hhs">➤ HH chatga yuborish</button></div>`
+      : tab === "fayl" ? `<div class="sec"><h3>📁 Hujjatlar</h3></div><div id="fl">Yuklanmoqda...</div><input type="file" id="fup" style="margin-top:10px">`
+      : tab === "izoh" ? `<div class="sec"><h3>💬 Izohlar</h3></div><textarea id="iz" style="min-height:160px">${esc(r.izoh)}</textarea><div style="margin-top:10px"><button class="btn" id="izs">Saqlash</button></div>`
+      : `<div class="sec"><h3>🕓 To'liq tarix</h3></div>${(hist || []).slice().reverse().map(h => `<div class="tl"><div class="d">${vaqt(h.vaqt)} · ${esc(h.kim)}</div>${esc(h.maydon)}: ${esc(h.eski || "—")} → <b>${esc(h.yangi || "—")}</b></div>`).join("") || `<div style="color:var(--mut)">Hali o'zgarish yo'q</div>`}`;
+    const stH = (hist || []).filter(h => h.maydon === "bosqich" || h.maydon === "holat");
+    modal(esc(r.fio), `<div class="cg">
+      <div class="lc">${av(r.fio, 220).replace('class="av"', 'class="av ph"').replace(/width:220px;height:220px;/, "")}
+        <div class="aib">✨ AI moslik<br><span class="p">${r.ai_foiz != null ? r.ai_foiz + "%" : "—"}</span> ${r.ai_foiz >= 70 ? "Tavsiya etiladi" : r.ai_foiz >= 50 ? "Ko'rib chiqish mumkin" : r.ai_foiz != null ? "Past moslik" : "Baholanmagan"}</div>
+        ${r.masul ? `<div style="display:flex;gap:8px;align-items:center">${av(r.masul, 30)}<b style="font-weight:500">${esc(r.masul)}</b></div>` : ""}
+        <div class="lk">Holat</div><div class="lv">${htag(r.holat)}</div>
+        <div class="lk">Bo'lim</div><div class="lv">${esc(r.bolim || "—")}</div>
+        <div class="lk">Lavozim</div><div class="lv">${esc(r.lavozim || "—")}</div>
+        <div class="lk">Platforma</div><div class="lv">${esc(r.platforma || "—")}</div>
+        ${r.platforma === "HH" && r.platforma_id ? `<div class="lk">HH havola</div><div class="lv"><a target="_blank" href="https://hh.uz/resume/${esc(r.platforma_id)}">HeadHunter rezyume ↗</a></div>` : ""}
+        <div class="lk">To'ldirilgan</div><div class="lv">${vaqt(r.toldirilgan)}</div>
+        ${r.telefon ? `<div style="display:flex;gap:6px;margin-top:12px"><a class="btn sec sm" href="tel:+${tel(r.telefon)}">📞 Qo'ng'iroq</a><a class="btn sec sm" target="_blank" href="https://t.me/+${tel(r.telefon)}">✈ Telegram</a></div>` : ""}
+      </div>
+      <div><div class="stg ${r.holat === "Jarayonda" ? "" : "off"}">${STAGES.map((s, i) => `<div data-s="${s}" class="${i < si ? "done" : i === si ? "cur" : ""}" title="${s}">${s}</div>`).join("")}</div>
+        <div class="tabs">${[["info", "ℹ Ma'lumot"], ...(hhOk ? [["hh", "✉ HH chat"]] : []), ["fayl", "📁 Hujjatlar"], ["izoh", "💬 Izohlar"], ["tarix", "🕓 Tarix"]].map(([k, t]) => `<button data-t="${k}" class="${k === tab ? "on" : ""}">${t}</button>`).join("")}</div>
+        ${body}</div>
+      <div class="rc"><h4>Amallar</h4>
+        ${r.holat === "Jarayonda" ? `${si < STAGES.length - 1 ? `<button class="btn" id="nxt">➜ ${STAGES[si + 1]}</button>` : ""}
+          <button class="btn gr" id="qbl">✓ Ishga qabul qilish</button><button class="btn ylw" id="zx">⏸ Zaxiraga</button><button class="btn red" id="rd">✕ Rad etish</button>`
+          : `<button class="btn ghost" id="tk">↶ Tiklash (jarayonga qaytarish)</button>`}
+        ${r.holat !== "Qora ro'yxat" ? `<button class="btn blk" id="qr">⛔ Qora ro'yxatga</button>` : ""}
+        <h4 style="margin-top:14px">Bosqichlar tarixi</h4>
+        <div class="tl"><div class="d">${vaqt(r.toldirilgan)}</div>Ariza tushdi · ${esc(r.platforma || "")}</div>
+        ${stH.map(h => `<div class="tla">↓</div><div class="tl"><div class="d">${vaqt(h.vaqt)} · ${esc(h.kim)}</div><b>${esc(h.yangi || "—")}</b> ${h.maydon === "holat" ? "(holat)" : ""}</div>`).join("")}
+      </div></div>`);
+    $$(".tabs button").forEach(b => b.onclick = () => { tab = b.dataset.t; edit = false; draw(); });
+    $$(".stg div").forEach(d => d.onclick = () => upd({ bosqich: d.dataset.s, holat: "Jarayonda" }, `Bosqich: ${d.dataset.s}`));
+    const on = (s, f) => { const e = $(s); if (e) e.onclick = f; };
+    on("#nxt", () => upd({ bosqich: STAGES[si + 1] }, `Bosqich: ${STAGES[si + 1]}`));
+    on("#qbl", () => confirm(`${r.fio} ishga qabul qilinsinmi?`) && upd({ holat: "Qabul qilingan" }, "Qabul qilindi"));
+    on("#zx", () => upd({ holat: "Zaxirada" }, "Zaxiraga o'tkazildi"));
+    on("#rd", () => { const s = prompt("Rad etish sababi:"); if (s !== null) upd({ holat: "Rad etilgan", rad_sababi: s || null }, "Rad etildi"); });
+    on("#tk", () => upd({ holat: "Jarayonda", bosqich: r.bosqich || "Yangi" }, "Jarayonga qaytarildi"));
+    on("#qr", () => { const s = prompt("Qora ro'yxatga sabab:"); if (s !== null) upd({ holat: "Qora ro'yxat", rad_sababi: s || null }, "Qora ro'yxatga qo'shildi"); });
+    on("#ed", () => { edit = true; draw(); }); on("#ecn", () => { edit = false; draw(); });
+    on("#esv", async () => {
+      const o = {}; $$("[data-f]").forEach(e => o[e.dataset.f] = e.value.trim() || null);
+      if (o.telefon) o.telefon = tel(o.telefon);
+      if (o.tugilgan_sana) o.yosh = Math.floor((Date.now() - new Date(o.tugilgan_sana)) / 31557600000);
+      if (o.vakansiya_kod !== r.vakansiya_kod) { const v = VAK.find(x => x.kod === o.vakansiya_kod); Object.assign(o, v ? { vakansiya: vakName(v), lavozim: v.lavozim, bolim: v.bolim } : { vakansiya: null }); }
+      if (!o.fio) return toast("Ism bo'sh bo'lmasin");
+      upd(o);
+    });
+    on("#izs", () => upd({ izoh: $("#iz").value || null }, "Izoh saqlandi"));
+    if (tab === "fayl") files(id);
+    if (tab === "hh") hhChat(id);
+  };
+  draw();
+}
+let HHT = null;
+async function hhChat(id) {
+  clearInterval(HHT);
+  const HOL = { navbatda: "⏳ navbatda", yuborildi: "✓ yuborildi", xato: "⚠ xato", qabul: "" };
+  const load = async () => {
+    const box = $("#hc"); if (!box) return clearInterval(HHT);
+    const { data, error } = await SB.from("hh_xabarlar").select("*").eq("nomzod_id", id).order("id");
+    if (error) { box.innerHTML = esc(error.message); return; }
+    const end = box.scrollTop + box.clientHeight >= box.scrollHeight - 30;
+    box.innerHTML = (data || []).map(x => `<div class="hb ${x.yonalish === "kirish" ? "in" : "out"} ${x.holat === "xato" ? "err" : ""}">${esc(x.matn)}<div class="m">${vaqt(x.yuborildi || x.vaqt)} · ${esc(x.yonalish === "kirish" ? "nomzod" : x.kim || "")} ${HOL[x.holat] || ""}${x.xato ? " · " + esc(x.xato) : ""}</div></div>`).join("")
+      || `<div style="color:var(--mut)">Hali xabar yo'q. Birinchi xabarni yozing.</div>`;
+    if (end) box.scrollTop = box.scrollHeight;
+  };
+  await load(); const b = $("#hc"); if (b) b.scrollTop = b.scrollHeight;
+  HHT = setInterval(load, 15000);
+  $("#hhr").onclick = load;
+  $("#hhs").onclick = async () => {
+    const t = $("#hht").value.trim(); if (!t) return toast("Xabar bo'sh");
+    $("#hhs").disabled = true;
+    const { error } = await SB.from("hh_xabarlar").insert({ nomzod_id: id, yonalish: "chiqish", matn: t });
+    $("#hhs").disabled = false;
+    if (error) return toast(error.message);
+    $("#hht").value = ""; toast("Navbatga qo'yildi, 1-3 daqiqada HH ga boradi"); load();
+  };
+}
+async function files(id) {
+  const load = async () => {
+    const { data } = await SB.storage.from("fayllar").list(`nomzod/${id}`);
+    $("#fl").innerHTML = (data || []).filter(f => f.name !== ".emptyFolderPlaceholder").map(f => `<div class="tl"><a href="#" data-f="${esc(f.name)}">📄 ${esc(f.name)}</a> <span class="d">${sana(f.created_at)}</span></div>`).join("") || `<div style="color:var(--mut)">Hujjat yo'q</div>`;
+    $$("#fl a").forEach(a => a.onclick = async e => { e.preventDefault(); const { data } = await SB.storage.from("fayllar").createSignedUrl(`nomzod/${id}/${a.dataset.f}`, 300); if (data) window.open(data.signedUrl, "_blank"); });
+  };
+  load();
+  $("#fup").onchange = async e => {
+    const f = e.target.files[0]; if (!f) return;
+    const ext = (f.name.match(/\.[A-Za-z0-9]{1,6}$/) || [""])[0];
+    const base = f.name.slice(0, f.name.length - ext.length).replace(/[^A-Za-z0-9\-]+/g, "_").replace(/^_+|_+$/g, "");
+    const { error } = await SB.storage.from("fayllar").upload(`nomzod/${id}/${(base || "fayl_" + Date.now()) + ext}`, f, { upsert: true });
+    toast(error ? error.message : "Yuklandi"); e.target.value = ""; load();
+  };
+}
+function newNomzod(vkod) {
+  modal("Yangi nomzod", `<div class="kv2">
+    <div style="grid-column:1/-1"><div class="k">To'liq ism *</div><input id="n_fio"></div>
+    <div><div class="k">Telefon</div><input id="n_tel" placeholder="998..."></div><div><div class="k">Email</div><input id="n_em"></div>
+    <div><div class="k">Tug'ilgan sana</div><input id="n_tug" type="date"></div><div><div class="k">Jins</div><select id="n_j">${opt(["Erkak", "Ayol"])}</select></div>
+    <div style="grid-column:1/-1"><div class="k">Vakansiya</div><select id="n_v">${opt(VAK.filter(v => !v.yopilgan_sana).map(v => [v.kod, vakName(v)]), vkod || "")}</select></div>
+    <div><div class="k">Platforma</div><select id="n_p">${opt(["Qo'lda", "HH", "IshGO", "Telegram", "Tavsiya"], "Qo'lda")}</select></div>
+    <div><div class="k">Manzil</div><input id="n_m"></div>
+    <div style="grid-column:1/-1"><div class="k">Izoh</div><textarea id="n_iz"></textarea></div></div>
+    <button class="btn" id="n_ok">Saqlash</button>`, true);
+  $("#n_ok").onclick = async () => {
+    const fio = $("#n_fio").value.trim(); if (!fio) return toast("Ism kiriting");
+    const v = VAK.find(x => x.kod === $("#n_v").value), tg = $("#n_tug").value || null;
+    const { error } = await SB.from("nomzodlar").insert({ fio, telefon: tel($("#n_tel").value) || null, email: $("#n_em").value.trim() || null, tugilgan_sana: tg,
+      yosh: tg ? Math.floor((Date.now() - new Date(tg)) / 31557600000) : null, jins: $("#n_j").value || null, manzil: $("#n_m").value || null, izoh: $("#n_iz").value || null,
+      vakansiya_kod: v?.kod || null, vakansiya: v ? vakName(v) : null, lavozim: v?.lavozim || null, bolim: v?.bolim || null, masul: v?.masul || ME,
+      platforma: $("#n_p").value || "Qo'lda", holat: "Jarayonda", bosqich: "Yangi", toldirilgan: new Date().toISOString() });
+    if (error) return toast(error.message);
+    closeM(); toast("Nomzod qo'shildi"); await loadVak(); go();
+  };
+}
+
+/* ---------- vakansiyalar ---------- */
+function pVak(b) {
+  title(b === "faol" ? "Faol vakansiyalar" : b === "yopilgan" ? "Yopilgan vakansiyalar" : "Barcha vakansiyalar");
+  $("#main").innerHTML = `<div class="card">
+    <div class="fgrid">
+      <div class="fr"><span>Bo'lim</span><select id="v_b">${opt(uniq(VAK.map(v => v.bolim)))}</select></div>
+      <div class="fr"><span>Lavozim</span><select id="v_l">${opt(uniq(VAK.map(v => v.lavozim)))}</select></div>
+      <div class="fr"><span>Mas'ul</span><select id="v_m">${opt(uniq(VAK.map(v => v.masul)))}</select></div>
+      <div class="fr"><span>Kod</span><input id="v_k" placeholder="o'z ichiga oladi"></div></div>
+    <div class="tools"><span class="sp"></span><button class="btn" id="vcr">＋ Vakansiya yaratish</button></div>
+    <div class="tw" id="tbl"></div><div class="pager" id="pg"></div></div>`;
+  const draw = () => {
+    const g = id => $("#" + id).value;
+    const rows = VAK.filter(v => (b !== "faol" || !v.yopilgan_sana) && (b !== "yopilgan" || v.yopilgan_sana) && (!g("v_b") || v.bolim === g("v_b")) && (!g("v_l") || v.lavozim === g("v_l")) && (!g("v_m") || v.masul === g("v_m")) && (!g("v_k") || v.kod.includes(g("v_k"))));
+    $("#tbl").innerHTML = `<table><thead><tr><th class="ns">Kod</th><th class="ns">Lavozim</th><th class="ns">Bo'lim</th><th class="ns">Mas'ul</th><th class="ns">O'rinlar</th><th class="ns">Jami nomzod</th><th class="ns">Jarayonda</th><th class="ns">Yangi</th><th class="ns">Qabul</th><th class="ns">Holat</th></tr></thead><tbody>
+      ${rows.map(v => `<tr data-k="${esc(v.kod)}"><td>${esc(v.kod)}</td><td><b style="font-weight:500">${esc(v.lavozim)}</b>${v.issiq ? " 🔥" : ""}</td><td>${esc(v.bolim)}</td><td>${esc(v.masul)}</td><td>${v.ish_orinlari ?? ""}</td>
+        <td>${v.st.jami || 0}</td><td><b>${v.st.jarayonda || 0}</b></td><td>${v.st.yangi ? `<span class="tag h-Rad">${v.st.yangi}</span>` : 0}</td><td>${v.st.qabul || 0}</td>
+        <td>${v.yopilgan_sana ? `<span class="tag">Yopilgan ${sana(v.yopilgan_sana)}</span>` : `<span class="tag h-Qabul">Faol</span>`}</td></tr>`).join("") || `<tr><td colspan="10" style="text-align:center;color:var(--mut);padding:30px">Vakansiya yo'q</td></tr>`}</tbody></table>`;
+    $("#pg").textContent = `${rows.length} ta vakansiya`;
+    $$("#tbl tbody tr[data-k]").forEach(tr => tr.onclick = () => location.hash = "vakansiya/" + tr.dataset.k);
+  };
+  $$("#main .fgrid select,#main .fgrid input").forEach(e => e.oninput = draw);
+  $("#vcr").onclick = () => vakForm();
+  draw();
+}
+function vakForm(v) {
+  const z = !!v; v = v || {};
+  modal(z ? "Vakansiyani tahrirlash" : "Yangi vakansiya", `<div class="kv2">
+    <div><div class="k">Lavozim *</div><input id="vf_l" list="dl_l" value="${esc(v.lavozim || "")}"></div>
+    <div><div class="k">Bo'lim *</div><input id="vf_b" list="dl_b" value="${esc(v.bolim || "")}"></div>
+    <div><div class="k">Mas'ul rekruter</div><input id="vf_m" list="dl_m" value="${esc(v.masul || ME)}"></div>
+    <div><div class="k">Ish o'rinlari</div><input id="vf_o" type="number" value="${v.ish_orinlari ?? 1}"></div>
+    <div><div class="k">Platforma</div><input id="vf_p" value="${esc(v.platforma || "HH")}"></div>
+    <div><div class="k">Issiq vakansiya</div><select id="vf_i">${opt([["1", "Ha"], ["0", "Yo'q"]], v.issiq ? "1" : "0").replace('<option value=""></option>', "")}</select></div>
+    <div style="grid-column:1/-1"><div class="k">Tavsif / talablar (AI moslik shu bo'yicha baholaydi)</div><textarea id="vf_t">${esc(v.tavsif || "")}</textarea></div></div>
+    <datalist id="dl_l">${uniq(VAK.map(x => x.lavozim)).map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+    <datalist id="dl_b">${uniq(VAK.map(x => x.bolim)).map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+    <datalist id="dl_m">${uniq(VAK.map(x => x.masul)).map(x => `<option value="${esc(x)}">`).join("")}</datalist>
+    <button class="btn" id="vf_ok">Saqlash</button>`, true);
+  $("#vf_ok").onclick = async () => {
+    const o = { lavozim: $("#vf_l").value.trim(), bolim: $("#vf_b").value.trim(), masul: $("#vf_m").value.trim() || null, ish_orinlari: +$("#vf_o").value || null, platforma: $("#vf_p").value || null, issiq: $("#vf_i").value === "1", tavsif: $("#vf_t").value || null };
+    if (!o.lavozim || !o.bolim) return toast("Lavozim va bo'lim kerak");
+    let res;
+    if (z) res = await SB.from("vakansiyalar").update(o).eq("kod", v.kod);
+    else { const n = Math.max(0, ...VAK.map(x => +x.kod || 0)) + 1; o.kod = String(n).padStart(7, "0"); res = await SB.from("vakansiyalar").insert(o); }
+    if (res.error) return toast(res.error.message);
+    closeM(); toast("Saqlandi"); await loadVak(); z ? go() : (location.hash = "vakansiya/" + o.kod);
+  };
+}
+async function pVakBir(kod) {
+  const v = VAK.find(x => x.kod === kod); if (!v) return location.hash = "vakansiyalar/barchasi";
+  title(`Vakansiya ${v.kod}: ${v.lavozim}`);
+  $("#main").innerHTML = `<div class="card" style="margin-bottom:12px"><div class="vh">
+      <div><div class="k">Lavozim</div><b>${esc(v.lavozim)}</b></div><div><div class="k">Bo'lim</div>${esc(v.bolim)}</div>
+      <div><div class="k">Mas'ul</div>${esc(v.masul || "—")}</div><div><div class="k">O'rinlar</div>${v.ish_orinlari ?? "—"}</div>
+      <div><div class="k">Holat</div>${v.yopilgan_sana ? `<span class="tag">Yopilgan ${sana(v.yopilgan_sana)}</span>` : `<span class="tag h-Qabul">Faol</span>`}</div>
+      <div><div class="k">Nomzodlar</div>${v.st.jami || 0} jami · ${v.st.jarayonda || 0} jarayonda · ${v.st.qabul || 0} qabul · ${v.st.rad || 0} rad</div>
+      <span style="flex:1"></span>
+      <button class="btn sec" id="vb">‹ Ro'yxat</button><button class="btn sec" id="ve">✎ Tahrirlash</button>
+      <button class="btn" id="vn">＋ Nomzod</button>
+      ${v.yopilgan_sana ? `<button class="btn gr" id="vo">Qayta ochish</button>` : `<button class="btn red" id="vc">🔒 Yopish</button>`}</div>
+      ${v.tavsif ? `<div style="white-space:pre-wrap;color:#475569">${esc(v.tavsif)}</div>` : ""}</div>
+    <div id="vk"></div>`;
+  $("#vb").onclick = () => history.back(); $("#ve").onclick = () => vakForm(v); $("#vn").onclick = () => newNomzod(v.kod);
+  const setV = async o => { const { error } = await SB.from("vakansiyalar").update(o).eq("kod", kod); toast(error ? error.message : "Saqlandi"); await loadVak(); go(); };
+  if ($("#vc")) $("#vc").onclick = () => { const s = prompt("Yopish sababi:", "Ishga olish yakunlandi"); if (s !== null) setV({ yopilgan_sana: new Date().toISOString(), yopish_sababi: s }); };
+  if ($("#vo")) $("#vo").onclick = () => setV({ yopilgan_sana: null, yopish_sababi: null });
+  pMonitoring(kod, $("#vk"));
+}
+
+/* ---------- zayavkalar, xodimlar ---------- */
+async function simple(t, table, cols, order, filt, extra) {
+  title(t);
+  const data = await fetchAll(() => { let q = SB.from(table).select("*"); if (filt) q = filt(q); return q.order(order); });
+  $("#main").innerHTML = `<div class="card"><div class="tools"><input id="sq" placeholder="Qidirish" style="max-width:320px"><span class="sp"></span>${extra ? extra.btn : ""}</div><div class="tw" id="tbl"></div><div class="pager" id="pg"></div></div>`;
+  const draw = () => {
+    const s = $("#sq").value.toLowerCase();
+    const rows = data.filter(r => !s || cols.some(c => (r[c[0]] ?? "").toString().toLowerCase().includes(s)));
+    $("#tbl").innerHTML = `<table><thead><tr>${cols.map(c => `<th class="ns">${c[1]}</th>`).join("")}</tr></thead><tbody>${rows.map((r, i) => `<tr data-i="${data.indexOf(r)}">${cols.map(c => `<td>${c[2] ? c[2](r[c[0]], r) : esc(r[c[0]])}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    $("#pg").textContent = `${rows.length} ta`;
+    if (extra?.row) $$("#tbl tbody tr").forEach(tr => tr.onclick = () => extra.row(data[+tr.dataset.i]));
+  };
+  $("#sq").oninput = draw; draw(); extra?.init && extra.init();
+}
+function pZay(b) {
+  const f = b === "jarayonda" ? q => q.eq("holat", "Jarayonda") : b === "yopilgan" ? q => q.eq("holat", "Yopilgan") : null;
+  simple(b === "jarayonda" ? "Jarayondagi zayavkalar" : b === "yopilgan" ? "Yopilgan zayavkalar" : "Zayavkalar", "zayavkalar",
+    [["kod", "Kod"], ["lavozim", "Lavozim"], ["bolim", "Bo'lim"], ["filial", "Filial"], ["ustuvorlik", "Ustuvorlik"], ["ish_orinlari", "O'rinlar"], ["holat", "Holat", h => htag(h)], ["yaratilgan", "Yaratilgan", sana], ["yopilgan_sana", "Yopilgan", sana], ["sabab", "Sabab"]],
+    "kod", f, { btn: `<button class="btn" id="zcr">＋ Zayavka yaratish</button>`, init: () => $("#zcr").onclick = zForm, row: r => zForm(r) });
+}
+function zForm(z) {
+  const e = !!z; z = z || {};
+  modal(e ? `Zayavka ${z.kod}` : "Yangi zayavka (xodim so'rovi)", `<div class="kv2">
+    <div><div class="k">Lavozim *</div><input id="z_l" value="${esc(z.lavozim || "")}"></div><div><div class="k">Bo'lim *</div><input id="z_b" value="${esc(z.bolim || "")}"></div>
+    <div><div class="k">Filial</div><select id="z_f">${opt(["YIS YUNUSOBOD", "YIS FAYZABAD", "Yakubov's kids"], z.filial)}</select></div>
+    <div><div class="k">Ustuvorlik</div><select id="z_u">${opt(["Yuqori", "O'rta", "Past"], z.ustuvorlik || "O'rta")}</select></div>
+    <div><div class="k">Ish o'rinlari</div><input id="z_o" type="number" value="${z.ish_orinlari ?? 1}"></div>
+    <div><div class="k">Holat</div><select id="z_h">${opt(["Jarayonda", "Yopilgan"], z.holat || "Jarayonda")}</select></div></div>
+    <button class="btn" id="z_ok">Saqlash</button> ${e ? "" : ""}${e && z.holat !== "Yopilgan" ? `<button class="btn gr" id="z_v">💼 Vakansiya ochish</button>` : ""}`, true);
+  $("#z_ok").onclick = async () => {
+    const o = { lavozim: $("#z_l").value.trim(), bolim: $("#z_b").value.trim(), filial: $("#z_f").value || null, ustuvorlik: $("#z_u").value, ish_orinlari: +$("#z_o").value || null, holat: $("#z_h").value };
+    if (!o.lavozim || !o.bolim) return toast("Lavozim va bo'lim kerak");
+    if (o.holat === "Yopilgan" && z.holat !== "Yopilgan") o.yopilgan_sana = new Date().toISOString();
+    let res;
+    if (e) res = await SB.from("zayavkalar").update(o).eq("id", z.id);
+    else { const { data } = await SB.from("zayavkalar").select("kod"); o.kod = String(Math.max(0, ...(data || []).map(x => +x.kod || 0)) + 1).padStart(7, "0"); res = await SB.from("zayavkalar").insert(o); }
+    if (res.error) return toast(res.error.message);
+    closeM(); toast("Saqlandi"); go();
+  };
+  if ($("#z_v")) $("#z_v").onclick = () => { closeM(); vakForm(); $("#vf_l").value = z.lavozim || ""; $("#vf_b").value = z.bolim || ""; $("#vf_o").value = z.ish_orinlari || 1; };
+}
+const pXod = () => simple("Xodimlar", "xodimlar", [["fio", "F.I.O", (v, r) => `<span style="display:inline-flex;gap:8px;align-items:center">${av(v, 26)}${esc(v)}</span>`], ["tabel_raqam", "Tabel"], ["telefon", "Telefon"], ["lavozim", "Lavozim"], ["bolim", "Bo'lim"], ["rol_turi", "Rol"], ["ishga_olingan", "Ishga olingan", sana], ["holat", "Holat", h => h ? `<span class="tag h-Qabul">${esc(h)}</span>` : ""]], "fio");
+
+/* ---------- hisobotlar ---------- */
+async function pHis() {
+  title("Hisobotlar"); $("#main").innerHTML = `<div class="card">Yuklanmoqda...</div>`;
+  const rows = await fetchAll(() => SB.from("nomzodlar").select("holat,bosqich,platforma,vakansiya_kod,toldirilgan"));
+  const cnt = (arr, f) => arr.reduce((m, r) => { const k = f(r) || "—"; m[k] = (m[k] || 0) + 1; return m; }, {});
+  const bars = (o, c = "var(--acc)") => { const mx = Math.max(...Object.values(o), 1); return Object.entries(o).sort((a, b) => b[1] - a[1]).map(([k, n]) => `<div class="barrow"><span>${esc(k)}</span><div class="b" style="width:${n / mx * 100}%;background:${c}"></div><b>${n}</b></div>`).join(""); };
+  const hol = cnt(rows, r => r.holat), jr = rows.filter(r => r.holat === "Jarayonda");
+  const oy = cnt(rows.filter(r => r.toldirilgan), r => r.toldirilgan.slice(0, 7)); const oyS = Object.fromEntries(Object.entries(oy).sort().slice(-12));
+  const mxo = Math.max(...Object.values(oyS), 1);
+  $("#main").innerHTML = `<div class="stats">${[["Jami nomzod", rows.length], ...HOLAT.map(h => [h, hol[h] || 0]), ["Faol vakansiya", VAK.filter(v => !v.yopilgan_sana).length]].map(([l, n]) => `<div class="stat"><div class="n">${n}</div><div class="l">${l}</div></div>`).join("")}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+    <div class="card"><h3 style="margin-top:0">Voronka (jarayondagilar, bosqich bo'yicha)</h3>${STAGES.map((s, i) => { const n = jr.filter(r => (r.bosqich || "Yangi") === s).length; return `<div class="barrow"><span>${s}</span><div class="b" style="width:${n / Math.max(jr.length, 1) * 100}%;background:${SC[i]}"></div><b>${n}</b></div>`; }).join("")}</div>
+    <div class="card"><h3 style="margin-top:0">Manbalar (platforma)</h3>${bars(cnt(rows, r => r.platforma), "#0ea5e9")}</div>
+    <div class="card"><h3 style="margin-top:0">Oylar bo'yicha arizalar</h3><div style="display:flex;align-items:flex-end;gap:6px;height:180px">${Object.entries(oyS).map(([k, n]) => `<div style="flex:1;text-align:center;font-size:11px"><div style="font-weight:600">${n}</div><div style="height:${n / mxo * 140}px;background:var(--acc);border-radius:5px 5px 0 0"></div>${k.slice(2)}</div>`).join("")}</div></div>
+    <div class="card"><h3 style="margin-top:0">Vakansiyalar bo'yicha (jami nomzod)</h3>${bars(Object.fromEntries(VAK.filter(v => v.st.jami).map(v => [`${v.kod} · ${v.lavozim}`, v.st.jami])), "#8b5cf6")}</div></div>`;
+}
+
+/* ---------- modal ---------- */
+function modal(t, html, small) {
+  const m = $("#mod");
+  m.innerHTML = `<div class="mbox ${small ? "sm" : ""}"><div class="mhd"><h2>${t}</h2><button class="x" id="mx">✕</button></div><div class="mbd">${html}</div></div>`;
+  m.classList.remove("hidden"); $("#mx").onclick = closeM;
+  m.onclick = e => { if (e.target === m) closeM(); };
+}
+function closeM() { clearInterval(HHT); $("#mod").classList.add("hidden"); $("#mod").innerHTML = ""; }
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeM(); });
+</script>
+</body>
+</html>
